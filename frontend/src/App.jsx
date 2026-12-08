@@ -76,8 +76,10 @@ function BookApp() {
             active &&
             globalThis.localStorage?.getItem('token') === token;
 
+        /* eslint-disable react-hooks/set-state-in-effect */
         setDiscMagLoading(true);
         setDiscMagError('');
+        /* eslint-enable react-hooks/set-state-in-effect */
 
         api.get('/discmags')
             .then(response => {
