@@ -15,6 +15,9 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+
 
 @Configuration
 @EnableWebSecurity
@@ -22,10 +25,16 @@ public class WebSecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
     private final JwtAuthorizationFilter jwtAuthorizationFilter;
+    private final Environment environment;
 
 
-    public WebSecurityConfig(CustomUserDetailsService userDetailsService, JwtAuthorizationFilter jwtAuthorizationFilter) {
-        this.userDetailsService = userDetailsService; this.jwtAuthorizationFilter = jwtAuthorizationFilter;
+    public WebSecurityConfig(CustomUserDetailsService userDetailsService,
+                             JwtAuthorizationFilter jwtAuthorizationFilter,
+                             Environment environment
+    ) {
+        this.userDetailsService = userDetailsService;
+        this.jwtAuthorizationFilter = jwtAuthorizationFilter;
+        this.environment = environment;
     }
 
     @Bean
@@ -38,11 +47,22 @@ public class WebSecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        boolean render =
+                environment.acceptsProfiles(Profiles.of("render"));
 
         http
 
 
                 .authorizeHttpRequests(requests -> requests
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/index.html",
+                                "/favicon.svg",
+                                "/icons.svg",
+                                "/assets/**"
+                        ).permitAll()
+
                         .requestMatchers(
                                 "/h2-console/**",
                                 "/login",
@@ -102,6 +122,15 @@ public class WebSecurityConfig {
                                         "/api/rest/carts/**"
                                 ).hasRole("ADMIN")
 
+                        .requestMatchers(request ->
+                                render
+                                        && "GET".equals(request.getMethod())
+                                        && (
+                                        request.getRequestURI().equals("/api/rest/books")
+                                                || request.getRequestURI().equals("/api/rest/magazines")
+                                ))
+                        .permitAll()
+
                                 // Inventory reads
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -143,7 +172,9 @@ public class WebSecurityConfig {
                         .permitAll()
                 );
 
-        http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
+
+        if (!render) {
+            http.headers(headers -> headers.frameOptions(frame -> frame.disable())); }
         http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**","/api/rest/**"));
 
         return http.build();

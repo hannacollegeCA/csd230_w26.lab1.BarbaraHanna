@@ -11,6 +11,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+
+
 @SpringBootApplication // Marks this class as the main Spring Boot application
 public class Application implements CommandLineRunner {
 

@@ -4,6 +4,7 @@ import io.jsonwebtoken.*;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 
 import java.util.Date;
@@ -16,12 +17,13 @@ import java.util.stream.Collectors;
 
 @Component
 public class JwtUtil {
-    private final String secret_key = "mysecretkey";
+    private final String secret_key;
     private long accessTokenValidity = 60*60*1000;
     private final JwtParser jwtParser;
     private final String TOKEN_HEADER = "Authorization";
     private final String TOKEN_PREFIX = "Bearer ";
-    public JwtUtil(){
+    public JwtUtil(@Value("${app.jwt.secret}") String secretKey){
+        this.secret_key = secretKey;
         this.jwtParser = Jwts.parser().setSigningKey(secret_key);
     }
     //    public String createToken(User user) {
