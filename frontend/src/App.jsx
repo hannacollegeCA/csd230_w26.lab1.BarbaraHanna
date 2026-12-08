@@ -22,7 +22,7 @@ export default function App() {
     return (
         <AuthProvider>
             <main className="app-container">
-                <h1>My Bookstore Frontend</h1>
+                <h1>Welcome to Barbara Hanna's Magazine Store</h1>
 
                 <Routes>
                     <Route
