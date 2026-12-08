@@ -2,6 +2,7 @@ package csd230.lab1.repositories;
 
 import csd230.lab1.entities.BookEntity;
 import csd230.lab1.entities.ProductEntity;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -17,6 +18,11 @@ class CustomQueryTest {
 
     @Autowired
     private ProductEntityRepository repo;
+
+    @BeforeEach
+    void setUp() {
+        repo.deleteAll();
+    }
 
     @Test
     void testPriceRangeQuery() {

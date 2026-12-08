@@ -10,6 +10,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 
 
@@ -19,15 +21,16 @@ public class Application implements CommandLineRunner {
     private final BookEntityRepository bookRepository;
     private final CartEntityRepository cartRepository;
     private final UserEntityRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
     // Repository used to interact with the database
 
-    public Application(BookEntityRepository bookRepository, CartEntityRepository cartRepository, UserEntityRepository userRepository,
-                       PasswordEncoder passwordEncoder) {
+    @Autowired(required = false)
+    private PasswordEncoder passwordEncoder;
+
+    public Application(BookEntityRepository bookRepository, CartEntityRepository cartRepository, UserEntityRepository userRepository
+                       ) {
         this.bookRepository = bookRepository;
         this.cartRepository = cartRepository;
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
         // Inject the repository through the constructor
     }
 
@@ -37,6 +40,7 @@ public class Application implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        PasswordEncoder encoder = (this.passwordEncoder != null) ? this.passwordEncoder : new BCryptPasswordEncoder();
 
         // Seed book data (Lecture 2.5)
         // This runs only once when the application starts
@@ -65,28 +69,25 @@ public class Application implements CommandLineRunner {
             CartEntity cart = new CartEntity();
             cartRepository.save(cart);
         }
-        // Create admin user
-        UserEntity admin = new UserEntity(
-                "admin",
-                passwordEncoder.encode("admin"),
-                "ADMIN"
-        );
-        userRepository.save(admin);
 
-        // Only create it if it doesn't exist yet
-        if (!cartRepository.existsById(1L)) {
-            CartEntity cart = new CartEntity();
-            cartRepository.save(cart); // Save the empty cart
+        if (userRepository.findByUsername("admin") == null) {
+            UserEntity admin = new UserEntity(
+                    "admin",
+                    encoder.encode("admin"),
+                    "ADMIN"
+            );
+            userRepository.save(admin);
         }
 
-        // Create normal user
-        UserEntity user = new UserEntity(
-                "user",
-                passwordEncoder.encode("user"),
-                "USER"
-        );
-        userRepository.save(user);
-
+        if (userRepository.findByUsername("user") == null) {
+            UserEntity user = new UserEntity(
+                    "user",
+                    encoder.encode("user"),
+                    "USER"
+            );
+            userRepository.save(user);
+        }
     }
-
 }
+
+
