@@ -1,0 +1,62 @@
+name: CI-CD
+
+on:
+  push:
+    branches:
+      - lab7-cloud-deployment
+  pull_request:
+    branches:
+      - lab7-cloud-deployment
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      SPRING_PROFILES_ACTIVE: h2
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 26
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.2
+
+      - name: Install npm
+        run: npm install -g npm@10.9.8
+
+      - name: Frontend Install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend Lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Frontend Tests
+        working-directory: frontend
+        run: npm run test --if-present
+
+      - name: Frontend Build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Generate JWT Secret
+        run: echo "JWT_SECRET=ephemeral-ci-test-jwt-secret-key-32-chars-long" >> $GITHUB_ENV
+
+      - name: Make Maven Wrapper Executable
+        run: chmod +x mvnw
+
+      - name: Backend Verify
+        run: ./mvnw -B clean verify
+
+      - name: Docker Build
+        run: docker build --tag course-app:ci .
