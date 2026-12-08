@@ -60,3 +60,16 @@ jobs:
 
       - name: Docker Build
         run: docker build --tag course-app:ci .
+
+  deploy:
+        needs: test
+        if: github.event_name == 'push' && github.ref == 'refs/heads/lab7-cloud-deployment'
+
+        runs-on: ubuntu-latest
+
+        steps:
+          - name: Trigger Render Deploy
+            run: |
+              curl -X POST --get \
+                --data-urlencode "ref=$GITHUB_SHA" \
+                "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
